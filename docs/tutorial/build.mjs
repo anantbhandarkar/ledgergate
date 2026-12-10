@@ -18,6 +18,21 @@ const NACHA_LINE = ['6', '27', '23138010', '4', '123456789'.padEnd(17), '0000002
   'PAY000041'.padEnd(15), 'ALICE TEST'.padEnd(22), '  ', '0', '231380100000041'].join('');
 if (NACHA_LINE.length !== 94) throw new Error(`NACHA line is ${NACHA_LINE.length} characters`);
 
+
+// Section pictures. Made with codex (gpt-6-luna, effort max). See the last section for the Gemini versions.
+const ART = {
+  hero: 'A glass vault with coins on a track. A small robot outside holds a card. A human hand inside holds the key.',
+  life: 'A bill rides a conveyor through five stations: handshake, stamp, padlock, delivery van, check mark.',
+  ledger: 'A balance scale with two equal stacks of coins above an open two-column ledger book.',
+  idempotency: 'A phone sends two identical envelopes. The mailbox delivers one parcel and sets the copy aside.',
+  outbox: 'A robot carries envelopes from an out-tray into glass tubes. One damaged envelope waits in a red tray.',
+  ach: 'Files travel by road from one bank to another. Tagged envelopes come back on a return arrow.',
+  recon: 'A magnifying glass over three matching lists. Two rows carry orange flags where they differ.',
+  disputes: 'A card in a clear holding box. One path returns to a wallet, the other goes to a closed drawer.',
+  agent: 'A robot outside a glass wall holds up a note. Inside: a person giving a thumbs up, a clock, a shield, and coins.',
+};
+const pic = (slot, eager = false) => `<figure class="art"><img src="img/${slot}.webp" width="1280" height="720" alt="${esc(ART[slot])}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></figure>`;
+
 const sections = [];
 const section = (id, title, html) => sections.push({ id, title, html });
 
@@ -381,9 +396,26 @@ ${more('Limits of this project', `<ul>
 </ul>`)}
 `);
 
+
+// ---------------------------------------------------------------- 12. Behind the pictures
+const SLOT_NAMES = { hero: 'The vault', life: 'Life of a payment', ledger: 'Double-entry', idempotency: 'Idempotency', outbox: 'The outbox', ach: 'Bank files and returns', recon: 'Reconciliation', disputes: 'Disputes', agent: 'The agent gate' };
+const pairs = Object.keys(SLOT_NAMES).map((k) => `<h3>${SLOT_NAMES[k]}</h3><div class="pair">
+<figure><img src="img/compare/${k}-codex.webp" width="480" height="270" loading="lazy" decoding="async" alt="Codex version: ${esc(ART[k])}"><figcaption>Codex (used above)</figcaption></figure>
+<figure><img src="img/compare/${k}-gemini.webp" width="480" height="270" loading="lazy" decoding="async" alt="Gemini version: ${esc(ART[k])}"><figcaption>Gemini</figcaption></figure></div>`).join('');
+section('pictures', 'Behind the pictures', `
+<p>Two image models drew each picture from the same short brief and the same style line. No text was allowed inside any image.</p>
+<ul>
+<li><strong>Codex</strong>: OpenAI's coding agent, set to its highest reasoning effort (model name: gpt-6-luna).</li>
+<li><strong>Gemini</strong>: Google's assistant, used in a web browser.</li>
+</ul>
+<p>The page uses the Codex set. Its shapes are bolder and stay clear on a phone. The Gemini set is finer and looks more like a magazine drawing.</p>
+<p>One difference changes the meaning. In the Gemini agent picture, the robot seems to stand inside the glass. The rule says that the agent stays outside, so the Codex picture fits the rule better.</p>
+${more('Show both versions of every picture', pairs)}
+`);
+
 // ---------------------------------------------------------------- page
 const nav = sections.map((s, i) => `<li><a href="#${s.id}">${i + 1}. ${esc(s.title)}</a></li>`).join('');
-const body = sections.map((s, i) => `<section id="${s.id}"><h2>${i + 1}. ${esc(s.title)}</h2>${s.html}</section>`).join('\n');
+const body = sections.map((s, i) => `<section id="${s.id}"><h2>${i + 1}. ${esc(s.title)}</h2>${ART[s.id] ? pic(s.id) : ''}${s.html}</section>`).join('\n');
 
 const html = `<!doctype html>
 <html lang="en">
@@ -408,6 +440,9 @@ nav.toc a{color:inherit}
 section{padding-top:28px;border-top:1px solid var(--viz-border,#d0d7e2);margin-top:28px}
 section h2{font-size:clamp(22px,3.5vw,30px);margin:0 0 10px}
 section > p{max-width:760px}
+figure.art{margin:6px 0 16px}figure.art img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--viz-border,#d0d7e2)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 18px}.pair figure{margin:0}.pair img{width:100%;height:auto;border-radius:10px;display:block}.pair figcaption{font-size:14px;opacity:.8;margin-top:4px}
+@media (max-width:520px){.pair{grid-template-columns:1fr}}
 .terms{display:flex;flex-wrap:wrap;gap:8px}
 pre{overflow-x:auto;padding:14px;border-radius:10px;background:rgba(127,127,127,.12);font-size:14px;line-height:1.45}
 details{margin:14px 0;padding:10px 14px;border:1px solid var(--viz-border,#d0d7e2);border-radius:10px}
@@ -425,6 +460,7 @@ ${v.themeButton()}
 <header class="hero">
 <h1>How a payment system keeps money correct</h1>
 <p>A picture-first walk through LedgerGate, an open-source learning project. It pays a bill on payday and proves each safety rule with a test.</p>
+${pic('hero', true)}
 <span class="badge">Sandboxes only</span><span class="badge">No real money</span><span class="badge">Python, PostgreSQL, Kafka</span>
 </header>
 <nav class="toc" aria-label="Contents"><ol>${nav}</ol></nav>

@@ -20,3 +20,4 @@ TEST
 PAY000041
 SDK
 MIT
+gpt-6-luna
