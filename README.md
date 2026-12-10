@@ -4,6 +4,8 @@ A learning project about how money moves. It is a payday-to-bill payment rail wi
 double-entry ledger, idempotent APIs, an outbox over Kafka, a simulated ACH bank,
 three-way reconciliation, card disputes, and an AI agent that can only *propose* a payment.
 
+**Picture-first tutorial:** https://ledgergate-tutorial.pages.dev (source in [`docs/tutorial/`](docs/tutorial/)).
+
 > **Sandboxes and test data only.** No real money, no real bank data, no live keys.
 > This is not a production system and has never run in production.
 
@@ -101,6 +103,12 @@ uv run python scripts/dora_report.py --local
 - Transactional outbox: https://microservices.io/patterns/data/transactional-outbox.html
 - MCP elicitation: https://modelcontextprotocol.io/specification/2025-06-18/client/elicitation
 - DORA metrics: https://dora.dev/guides/dora-metrics/
+
+## Tutorial site
+
+The tutorial page is built by `node docs/tutorial/build.mjs` (Node 20+, no dependencies). It writes
+`docs/tutorial/index.html` and `docs/tutorial/_headers` (security headers for Cloudflare Pages).
+CI rebuilds it and fails if the committed copy is out of date. It is hosted on Cloudflare Pages.
 
 ## License
 

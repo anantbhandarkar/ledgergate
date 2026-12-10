@@ -30,3 +30,18 @@ jobs:
           KAFKA_BOOTSTRAP: localhost:19092
           ACH_URL: http://localhost:18080
         run: uv run pytest -q -ra
+
+  tutorial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Rebuild the tutorial page and fail if the committed copy is stale
+        run: |
+          node docs/tutorial/build.mjs
+          git diff --exit-code docs/tutorial
+      - name: Lint the tutorial for unexplained shorthand
+        run: node docs/tutorial/tools/viz.mjs lint docs/tutorial/index.html --allow docs/tutorial/lint-allow.txt
