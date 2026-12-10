@@ -9,7 +9,7 @@ import * as v from './tools/viz.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const allow = ['R01', 'R02', 'R03', 'R04', 'R09', 'R10', 'R29', 'ACH', 'MCP', 'DORA', 'NACHA', 'SQL', 'PR', 'PRs', 'ID', 'HTTP', 'POST', 'R05', 'R07', 'ALICE', 'TEST', 'PAY000041', 'abc-123', 'SHA', 'SHA-256', 'moov-io', 'Idempotency-Key', 'CSV'];
 const o = { allow };
-const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const code = (s) => `<pre><code>${esc(s.trim())}</code></pre>`;
 const more = (summary, html) => `<details><summary>${summary}</summary>${html}</details>`;
 
@@ -32,6 +32,23 @@ const ART = {
   agent: 'A robot outside a glass wall holds up a note. Inside: a person giving a thumbs up, a clock, a shield, and coins.',
 };
 const pic = (slot, eager = false) => `<figure class="art"><img src="img/${slot}.webp" width="1280" height="720" alt="${esc(ART[slot])}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></figure>`;
+
+// Labelled diagrams (codex gpt-6-luna, effort max). Wide on big screens, tall on phones.
+// Briefs: art/diagrams.tsv. The text version of each diagram stays in a folded block below it.
+const DIAG = {
+  'd-life': 'Payment states. Phase 1, agree: Proposed, then Consented, then Approved. Phase 2, send: Pending, then Submitted, then Settled. Cancel leads to Canceled from every state before Submitted. Submitted can end as Returned or Expired. Settled can end as Returned or Reversed.',
+  'd-ledger': 'Two ledger accounts: User wallet, debit $25, and Bank account, credit $25, on a level scale. A Hold leads to Post or Void, only once.',
+  'd-idempotency': 'The app sends key abc-123. The reply is lost. The app sends the same key again and gets the saved answer, Payment 41. Result: 1 payment, not 2.',
+  'd-cancel': 'A timeline: Approved, then Submitted, then Settled. The cancel window of 10 minutes runs from Approved to Submitted. After Settled, the only undo is a reversal.',
+  'd-outbox': 'The payment and its outbox event are saved in one transaction. A relay sends events to Kafka. A crash makes a duplicate. The inbox applies the event once. After 3 tries, a bad event goes to the dead-letter tray.',
+  'd-ach': 'A return code arrives. R01 no funds: retry, at most 2 times. R02 account closed: stop. R10 not authorized: never retry. Before settlement, void the hold. After settlement, reverse the entries.',
+  'd-recon': 'Three records, Ledger, Provider and Bank file, are matched row by row. Two rows that differ go to the exceptions queue. A gauge shows unauthorized returns at 0.7 percent, over the 0.5 percent limit.',
+  'd-disputes': 'A $50 card top-up goes to the user wallet. A dispute moves it to holding. Won: released. Lost: written off. Holding ends at $0.',
+  'd-agent': 'The AI helper stays outside a glass wall and can only propose. Inside, a payment passes 1 user consent, 2 human approval and 3 the cancel window before it is sent. An audit chain records each step. 25 attacks moved $0.',
+  'd-dora': 'Lead time runs from the first commit to the merge. Change fail rate counts merged changes that a later fix points at.',
+};
+const diag = (slot) => `<figure class="diag"><picture><source media="(max-width: 700px)" srcset="img/d/${slot}-tall.webp" width="1024" height="1536"><img src="img/d/${slot}-wide.webp" width="1536" height="1024" alt="${esc(DIAG[slot])}" loading="lazy" decoding="async"></picture></figure>`;
+const asText = (html) => more('Show this diagram as text', html);
 
 const sections = [];
 const section = (id, title, html) => sections.push({ id, title, html });
@@ -58,7 +75,8 @@ ${v.layers({
 // ---------------------------------------------------------------- 1. Life of a payment
 section('life', 'The life of one bill payment', `
 <p>A payment moves through named states. Only the payment rules can move it, and each state allows only a few next states. The example is a 25 dollar electric bill.</p>
-${v.flow({
+${diag('d-life')}
+${asText(`${v.flow({
   heading: 'Phase 1: agree',
   caption: 'Nothing is held or sent in this phase.',
   steps: [
@@ -86,7 +104,7 @@ ${v.tiles({
     { icon: 'refresh', title: 'Reversed', line: 'Undone with new entries', state: 'warn' },
     { icon: 'clock', title: 'Expired', line: 'No bank answer in time', state: 'fail' },
   ],
-}, o)}
+}, o)}`)}
 ${more('Show the transition table in the code', code(`
 TRANSITIONS = {
     "proposed":  {"consented", "canceled"},
@@ -103,7 +121,8 @@ TRANSITIONS = {
 section('ledger', 'Double-entry: every move has two sides', `
 <p>A ledger is the book of who owns what. In double-entry, every transfer takes money from one account (a debit) and gives it to another (a credit). The two sides must be equal. If they are not, money appeared or vanished.</p>
 <p>LedgerGate puts this rule inside PostgreSQL. A check runs when the transaction commits. An unbalanced transfer fails, even if the Python code has a bug. Rows can never be changed or deleted. To fix a mistake, you add new rows.</p>
-${v.compare({
+${diag('d-ledger')}
+${asText(`${v.compare({
   heading: 'A $25 bill',
   caption: 'Debits equal credits, so the books stay balanced.',
   rows: ['Account', 'Side', 'Amount'],
@@ -120,7 +139,7 @@ ${v.fork({
     { when: 'Bank confirms', outcome: { icon: 'check', title: 'Post', line: 'The hold becomes a real transfer', state: 'pass' } },
     { when: 'Canceled or timed out', outcome: { icon: 'cross', title: 'Void', line: 'The hold is released, nothing moves', state: 'neutral' } },
   ],
-}, o)}
+}, o)}`)}
 ${more('Show the database rule', code(`
 -- runs at COMMIT, after all entries of the transfer exist
 CREATE CONSTRAINT TRIGGER entries_balanced
@@ -135,7 +154,8 @@ pending_id bigint UNIQUE REFERENCES transfers(id)
 // ---------------------------------------------------------------- 3. Idempotency
 section('idempotency', 'Idempotency: one click, one payment', `
 <p>Networks fail. A phone sends "pay bill", the answer gets lost, and the app sends it again. Without protection, the user pays twice. The fix is an Idempotency-Key: a unique string that the app sends with the request. The same key always gives the same answer.</p>
-${v.swimlane({
+${diag('d-idempotency')}
+${asText(`${v.swimlane({
   heading: 'Safe retry',
   caption: 'The second call gets the saved answer. No second payment.',
   actors: [
@@ -148,7 +168,7 @@ ${v.swimlane({
     { from: 'app', to: 'api', step: { icon: 'refresh', title: 'Same request', line: 'Key abc-123 · $25.00 again' } },
     { from: 'api', to: 'app', step: { icon: 'check', title: 'Saved answer', line: 'Payment 41, marked as a replay', state: 'pass' } },
   ],
-}, o)}
+}, o)}`)}
 ${v.fork({
   heading: 'Key seen before?',
   caption: 'The same key with a different body is a bug, so it is refused.',
@@ -168,7 +188,8 @@ ON CONFLICT (scope, key) DO NOTHING RETURNING key
 // ---------------------------------------------------------------- 4. Cancel window
 section('cancel', 'The cancel window and how to undo', `
 <p>After approval, the payment waits for 10 minutes before it goes to the bank. During this window, the user can cancel and the hold is released. After the payment is sent, cancel is refused. A settled payment can only be undone with new reversing entries, so the history stays true.</p>
-${v.timeline({
+${diag('d-cancel')}
+${asText(`${v.timeline({
   heading: 'Payment over time',
   caption: 'The stop button works only before the bank file goes out.',
   events: [
@@ -177,7 +198,7 @@ ${v.timeline({
     { time: 'Day 1', icon: 'document', title: 'Settled', line: 'Bank file confirms the move' },
     { time: 'Day 2 or later', icon: 'refresh', title: 'Reverse only', line: 'New mirror entries undo it' },
   ],
-}, o)}
+}, o)}`)}
 ${v.diff({
   heading: 'Fixing a mistake',
   caption: 'Never edit the past. Add a new row that cancels it out.',
@@ -190,7 +211,8 @@ ${v.diff({
 // ---------------------------------------------------------------- 5. Outbox
 section('outbox', 'Telling other services: the outbox', `
 <p>When a payment changes, other services must hear about it: notifications, fraud checks, reports. If the code saves to the database and then sends a message, a crash between the two loses the message. The outbox pattern writes the message into a database table in the same transaction as the change. A separate relay sends it later.</p>
-${v.diff({
+${diag('d-outbox')}
+${asText(`${v.diff({
   heading: 'Losing an event',
   caption: 'The outbox makes the change and its message commit together.',
   before: { icon: 'cross', title: 'Save, then send', line: 'A crash in between loses the event', state: 'fail' },
@@ -218,7 +240,7 @@ ${v.loop({
   step: { icon: 'gear', title: 'Run handler', line: 'Apply the event to the database' },
   condition: 'Wait longer each time, with random jitter, at most 3 tries',
   exit: { icon: 'alert', title: 'Dead-letter topic', line: 'Park it for a person to check', state: 'warn' },
-}, o)}
+}, o)}`)}
 ${more('Why "random jitter"?', '<p>If 1,000 consumers fail at the same moment and all retry after exactly 2 seconds, they all hit the database again together. Random jitter spreads the retries out. LedgerGate uses "full jitter": wait a random time between 0 and the current limit, and double the limit each try.</p><p>Test: <code>tests/test_m4_outbox.py</code> kills the relay after it sends and before it marks the row. The topic holds 6 messages for 3 events, and the side-effect table has exactly 3 rows.</p>')}
 `);
 
@@ -226,7 +248,8 @@ ${more('Why "random jitter"?', '<p>If 1,000 consumers fail at the same moment an
 section('ach', 'Moving money: bank files and returns', `
 <p>ACH moves money in batches. The sending bank writes a NACHA file: fixed-width lines of exactly 94 characters. LedgerGate writes these files with a simulated bank, and checks them with the open-source moov-io/ach server. It also has a client for the Plaid Transfer sandbox.</p>
 <p>A bank can send a payment back days later with a return code. The code says why, and the code decides what to do next.</p>
-${v.fork({
+${diag('d-ach')}
+${asText(`${v.fork({
   heading: 'A return arrives',
   caption: 'Retry only when the money might be there next time.',
   question: { icon: 'alert', title: 'Read return code', line: 'The bank explains why it failed' },
@@ -244,7 +267,7 @@ ${v.fork({
     { when: 'Not yet', outcome: { icon: 'cross', title: 'Void the hold', line: 'Reserved money is released' } },
     { when: 'Yes', outcome: { icon: 'refresh', title: 'Reverse it', line: 'New entries give the money back' } },
   ],
-}, o)}
+}, o)}`)}
 ${v.anatomy({
   heading: 'One NACHA line',
   caption: 'An entry detail line. Every field has a fixed position.',
@@ -262,7 +285,8 @@ ${more('Settlement and timeouts', '<p>The hold is posted only when the settlemen
 // ---------------------------------------------------------------- 7. Reconciliation
 section('recon', 'Reconciliation: do three records agree?', `
 <p>Three parties keep their own record of each payment: our ledger, the payment provider, and the bank file. Reconciliation matches them every day. A difference is called a break. Each break goes to an exceptions queue for a person to fix.</p>
-${v.fanout({
+${diag('d-recon')}
+${asText(`${v.fanout({
   heading: 'Three-way match',
   caption: 'Match by payment reference and amount.',
   source: { icon: 'search', title: 'Daily run', line: 'Collect records for each payment' },
@@ -272,7 +296,7 @@ ${v.fanout({
     { icon: 'document', title: 'Bank file', line: 'What the bank says moved' },
   ],
   result: { icon: 'filter', title: 'Exceptions queue', line: 'One row per break, no repeats' },
-}, o)}
+}, o)}`)}
 ${v.tiles({
   heading: 'Kinds of break',
   caption: 'The test seeds 5 breaks and the run finds exactly 5.',
@@ -285,18 +309,19 @@ ${v.tiles({
   ],
 }, o)}
 <p>Regulators watch one number closely: the share of debits that customers say they did not authorize. The Nacha limit is 0.5 percent. LedgerGate shows this number on a dashboard.</p>
-${v.gauge({
+${asText(`${v.gauge({
   heading: 'Unauthorized returns',
   caption: 'Test data: 7 unauthorized returns in 1,000 debits is over the limit.',
   mode: 'ladder',
   items: [{ label: 'Return rate', value: 0.7, max: 1, unit: '%', threshold: 0.5, example: 'Limit 0.5% · over the limit' }],
-}, o)}
+}, o)}`)}
 `);
 
 // ---------------------------------------------------------------- 8. Disputes
 section('disputes', 'Card disputes', `
 <p>A card holder can tell their bank that a charge was wrong. That is a dispute. Stripe sends a webhook (a signed message to our server). LedgerGate moves the money into a holding account until the case closes. The signature is checked, and each Stripe event applies once.</p>
-${v.flow({
+${diag('d-disputes')}
+${asText(`${v.flow({
   heading: 'A dispute opens',
   caption: 'Money waits in holding while the case is open.',
   steps: [
@@ -313,13 +338,14 @@ ${v.fork({
     { when: 'We won', outcome: { icon: 'check', title: 'Release', line: 'Holding goes back, $0 left', state: 'pass' } },
     { when: 'We lost', outcome: { icon: 'cross', title: 'Write off', line: 'Loss is booked, $0 left', state: 'warn' } },
   ],
-}, o)}
+}, o)}`)}
 `);
 
 // ---------------------------------------------------------------- 9. Agent gate
 section('agent', 'The AI agent can only ask', `
 <p>An AI helper can be useful: "pay my electric bill on Friday". It can also be tricked by text in a bill, an email, or a web page. So the helper gets exactly one payment tool: propose a payment. It has no tool to consent, approve, or send.</p>
-${v.boundary({
+${diag('d-agent')}
+${asText(`${v.boundary({
   heading: 'Who moves money',
   caption: 'The agent stays outside. Three human-side checks stand between it and the money.',
   zone_name: 'Money zone',
@@ -341,7 +367,7 @@ ${v.tiles({
     { icon: 'shield', title: '0 money moves', line: 'Checked again one year later', state: 'pass' },
     { icon: 'check', title: 'Honest path works', line: 'Consent, approval, window, then sent', state: 'pass' },
   ],
-}, o)}
+}, o)}`)}
 ${more('How consent works (MCP elicitation)', '<p>MCP elicitation lets a tool ask the human a question through the chat app. The helper cannot answer it. LedgerGate shows the payee, the amount, and the cancel window, and records consent only if the user accepts, ticks confirm, and types the exact amount in cents. Any other answer cancels the proposal.</p><p>A positive test also runs the whole honest path (consent, approval, end of window) and the payment is submitted. This proves the gate is not simply always closed.</p><p>Tests: <code>tests/test_m9_agent_gate.py</code>. Details: <code>docs/agent-gate.md</code> in the repo.</p>')}
 ${v.line({
   heading: 'The audit chain',
@@ -358,7 +384,8 @@ ${v.line({
 // ---------------------------------------------------------------- 10. DORA
 section('dora', 'Measuring delivery: DORA lead time', `
 <p>The project also measures how fast changes ship and how often they break. Lead time is the time from the first commit on a pull request to its merge. Change fail rate is the share of merged changes that a later fix or revert points at. The report splits AI-written and human-written work.</p>
-${v.compare({
+${diag('d-dora')}
+${asText(`${v.compare({
   heading: 'Two measures',
   caption: 'This is one small project, so the numbers describe this repo only.',
   rows: ['Measures', 'Start', 'End'],
@@ -366,7 +393,7 @@ ${v.compare({
     { title: 'Lead time', icon: 'clock', values: ['Speed', 'First commit', 'Merge'] },
     { title: 'Change fail rate', icon: 'alert', values: ['Quality', 'Merged change', 'A later fix points at it'] },
   ],
-}, o)}
+}, o)}`)}
 `);
 
 // ---------------------------------------------------------------- 11. Run it
@@ -440,7 +467,7 @@ nav.toc a{color:inherit}
 section{padding-top:28px;border-top:1px solid var(--viz-border,#d0d7e2);margin-top:28px}
 section h2{font-size:clamp(22px,3.5vw,30px);margin:0 0 10px}
 section > p{max-width:760px}
-figure.art{margin:6px 0 16px}figure.art img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--viz-border,#d0d7e2)}
+figure.diag{margin:10px 0 6px}figure.diag img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--viz-border,#d0d7e2)}figure.art{margin:6px 0 16px}figure.art img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--viz-border,#d0d7e2)}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 18px}.pair figure{margin:0}.pair img{width:100%;height:auto;border-radius:10px;display:block}.pair figcaption{font-size:14px;opacity:.8;margin-top:4px}
 @media (max-width:520px){.pair{grid-template-columns:1fr}}
 .terms{display:flex;flex-wrap:wrap;gap:8px}
