@@ -1,0 +1,23 @@
+# Local sandbox stack. Test data only. No real money, no real bank data.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+    command: ["postgres", "-c", "max_connections=400"]
+    ports: ["55432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      retries: 30
+  redpanda:
+    image: redpandadata/redpanda:v24.2.7
+    command:
+      - redpanda start --mode dev-container --smp 1 --memory 512M
+      - --kafka-addr PLAINTEXT://0.0.0.0:9092
+      - --advertise-kafka-addr PLAINTEXT://localhost:19092
+    ports: ["19092:9092"]
+  ach:
+    # moov-io/ach HTTP server, used to validate the NACHA files that the simulated bank writes.
+    image: moov/ach:latest
+    ports: ["18080:8080"]

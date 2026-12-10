@@ -1,0 +1,32 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Start sandbox stack (Postgres, Redpanda, moov-io/ach)
+        run: docker compose up -d --wait
+      - name: Wait for Redpanda
+        run: |
+          for i in $(seq 1 60); do
+            docker compose exec -T redpanda rpk cluster health 2>/dev/null | grep -q 'Healthy:.*true' && exit 0
+            sleep 2
+          done
+          docker compose logs redpanda; exit 1
+      - name: Install
+        run: uv sync --locked
+      - name: Test (offline fakes; live sandbox tests skip without keys)
+        env:
+          KAFKA_BOOTSTRAP: localhost:19092
+          ACH_URL: http://localhost:18080
+        run: uv run pytest -q -ra

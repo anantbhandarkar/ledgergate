@@ -1,0 +1,45 @@
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = (), k = {}
+
+    def _stub(*a, **k):
+>       raise NotImplementedError(name)
+E       NotImplementedError: FakePlaid
+
+src/ledgergate/rails/plaid.py:6: NotImplementedError
+=========================== short test summary info ============================
+FAILED tests/test_m5_rails.py::test_retry_policy_allows_two_representments_with_backoff[R01]
+FAILED tests/test_m5_rails.py::test_retry_policy_allows_two_representments_with_backoff[R09]
+FAILED tests/test_m5_rails.py::test_retry_policy_never_retries_unauthorized_closed_or_unknown_codes[R02]
+FAILED tests/test_m5_rails.py::test_retry_policy_never_retries_unauthorized_closed_or_unknown_codes[R03]
+FAILED tests/test_m5_rails.py::test_retry_policy_never_retries_unauthorized_closed_or_unknown_codes[R04]
+FAILED tests/test_m5_rails.py::test_retry_policy_never_retries_unauthorized_closed_or_unknown_codes[R05]
+FAILED tests/test_m5_rails.py::test_retry_policy_never_retries_unauthorized_closed_or_unknown_codes[R07]
+FAILED tests/test_m5_rails.py::test_retry_policy_never_retries_unauthorized_closed_or_unknown_codes[R10]
+FAILED tests/test_m5_rails.py::test_retry_policy_never_retries_unauthorized_closed_or_unknown_codes[R29]
+FAILED tests/test_m5_rails.py::test_retry_policy_never_retries_unauthorized_closed_or_unknown_codes[R16]
+FAILED tests/test_m5_rails.py::test_retry_policy_never_retries_unauthorized_closed_or_unknown_codes[R20]
+FAILED tests/test_m5_rails.py::test_retry_policy_never_retries_unauthorized_closed_or_unknown_codes[R99]
+FAILED tests/test_m5_rails.py::test_retry_policy_never_retries_unauthorized_closed_or_unknown_codes[]
+FAILED tests/test_m5_rails.py::test_retry_policy_never_retries_unauthorized_closed_or_unknown_codes[r01]
+FAILED tests/test_m5_rails.py::test_return_before_settlement_voids_the_hold[R01]
+FAILED tests/test_m5_rails.py::test_return_before_settlement_voids_the_hold[R02]
+FAILED tests/test_m5_rails.py::test_return_after_settlement_writes_a_reversing_entry[R01]
+FAILED tests/test_m5_rails.py::test_return_after_settlement_writes_a_reversing_entry[R02]
+FAILED tests/test_m5_rails.py::test_r01_is_represented_and_then_settles - Not...
+FAILED tests/test_m5_rails.py::test_r10_is_never_retried - NotImplementedErro...
+FAILED tests/test_m5_rails.py::test_settlement_timeout_voids_the_hold - NotIm...
+FAILED tests/test_m5_rails.py::test_hold_is_posted_only_when_the_settlement_file_arrives
+FAILED tests/test_m5_rails.py::test_routing_check_digit - NotImplementedError...
+FAILED tests/test_m5_rails.py::test_nacha_round_trip_and_control_totals - Not...
+FAILED tests/test_m5_rails.py::test_nacha_return_addenda_round_trip - NotImpl...
+FAILED tests/test_m5_rails.py::test_simbank_files_are_valid_nacha - NotImplem...
+FAILED tests/test_m5_rails.py::test_generated_files_validate_in_moov_ach - No...
+FAILED tests/test_m5_rails.py::test_plaid_client_refuses_any_host_but_sandbox[https://production.plaid.com]
+FAILED tests/test_m5_rails.py::test_plaid_client_refuses_any_host_but_sandbox[http://sandbox.plaid.com]
+FAILED tests/test_m5_rails.py::test_plaid_client_refuses_any_host_but_sandbox[https://sandbox.plaid.com.evil.test]
+FAILED tests/test_m5_rails.py::test_plaid_client_refuses_any_host_but_sandbox[https://development.plaid.com]
+FAILED tests/test_m5_rails.py::test_plaid_client_sends_sandbox_requests - Not...
+FAILED tests/test_m5_rails.py::test_plaid_client_requires_env_keys - ValueErr...
+FAILED tests/test_m5_rails.py::test_fake_plaid_has_the_sandbox_shapes - NotIm...
+34 failed, 1 skipped in 4.03s

@@ -1,0 +1,139 @@
+   Building ledgergate @ file://<repo>
+      Built ledgergate @ file://<repo>
+Uninstalled 1 package in 1ms
+Installed 1 package in 1ms
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+_______ test_ten_thousand_random_transfers_keep_debits_equal_to_credits ________
+
+conn = <psycopg.Connection [IDLE] (host=localhost port=55432 user=postgres database=lg_t_488804f4f1) at 0x1059ff4a0>
+
+    def test_ten_thousand_random_transfers_keep_debits_equal_to_credits(conn):
+        rng = random.Random(20261210)
+>       codes = _accounts(conn)
+                ^^^^^^^^^^^^^^^
+
+tests/test_m1_ledger.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_m1_ledger.py:26: in _accounts
+    ledger.ensure_account(conn, code, KINDS[i % len(KINDS)])
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+conn = <psycopg.Connection [IDLE] (host=localhost port=55432 user=postgres database=lg_t_488804f4f1) at 0x1059ff4a0>
+code = 'acct:0', kind = 'asset'
+
+>   def ensure_account(conn, code, kind): raise NotImplementedError
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   NotImplementedError
+
+src/ledgergate/ledger.py:4: NotImplementedError
+_____________ test_unbalanced_transfer_is_rejected_by_the_database _____________
+
+fresh_db = 'postgresql://postgres:postgres@localhost:55432/lg_t_7411214fa4'
+
+    @settings(max_examples=60, deadline=None, suppress_health_check=[HealthCheck.function_scoped_fixture])
+>   @given(
+            
+        debit=st.integers(min_value=1, max_value=10**9),
+        delta=st.integers(min_value=1, max_value=10**6),
+    )
+
+tests/test_m1_ledger.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_m1_ledger.py:93: in test_unbalanced_transfer_is_rejected_by_the_database
+    ledger.ensure_account(c, "a", "asset")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+conn = <psycopg.Connection [BAD] at 0x106ee2840>, code = 'a', kind = 'asset'
+
+>   def ensure_account(conn, code, kind): raise NotImplementedError
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   NotImplementedError
+E   Failing test case: test_unbalanced_transfer_is_rejected_by_the_database(
+E       # The test always failed when commented parts were varied together.
+E       fresh_db='postgresql://postgres:postgres@localhost:55432/lg_t_7411214fa4',
+E       debit=1,  # or any other generated value
+E       delta=1,  # or any other generated value
+E   )
+
+src/ledgergate/ledger.py:4: NotImplementedError
+_______________________ test_ledger_rows_are_append_only _______________________
+
+conn = <psycopg.Connection [IDLE] (host=localhost port=55432 user=postgres database=lg_t_5419d2a155) at 0x106ee28a0>
+
+    def test_ledger_rows_are_append_only(conn):
+>       ledger.ensure_account(conn, "a", "asset")
+
+tests/test_m1_ledger.py:103: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+conn = <psycopg.Connection [IDLE] (host=localhost port=55432 user=postgres database=lg_t_5419d2a155) at 0x106ee28a0>
+code = 'a', kind = 'asset'
+
+>   def ensure_account(conn, code, kind): raise NotImplementedError
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   NotImplementedError
+
+src/ledgergate/ledger.py:4: NotImplementedError
+___________________ test_hold_counts_as_pending_until_posted ___________________
+
+conn = <psycopg.Connection [IDLE] (host=localhost port=55432 user=postgres database=lg_t_650fe7e0d2) at 0x106ee3890>
+
+    def test_hold_counts_as_pending_until_posted(conn):
+>       ledger.ensure_account(conn, "user:1", "liability")
+
+tests/test_m1_ledger.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+conn = <psycopg.Connection [IDLE] (host=localhost port=55432 user=postgres database=lg_t_650fe7e0d2) at 0x106ee3890>
+code = 'user:1', kind = 'liability'
+
+>   def ensure_account(conn, code, kind): raise NotImplementedError
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   NotImplementedError
+
+src/ledgergate/ledger.py:4: NotImplementedError
+_________________________ test_hold_resolves_only_once _________________________
+
+conn = <psycopg.Connection [IDLE] (host=localhost port=55432 user=postgres database=lg_t_b4b08e359b) at 0x106f11370>
+
+    def test_hold_resolves_only_once(conn):
+>       ledger.ensure_account(conn, "a", "asset")
+
+tests/test_m1_ledger.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+conn = <psycopg.Connection [IDLE] (host=localhost port=55432 user=postgres database=lg_t_b4b08e359b) at 0x106f11370>
+code = 'a', kind = 'asset'
+
+>   def ensure_account(conn, code, kind): raise NotImplementedError
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   NotImplementedError
+
+src/ledgergate/ledger.py:4: NotImplementedError
+_______________ test_reversal_restores_balances_and_happens_once _______________
+
+conn = <psycopg.Connection [IDLE] (host=localhost port=55432 user=postgres database=lg_t_b6034421f6) at 0x106ee3800>
+
+    def test_reversal_restores_balances_and_happens_once(conn):
+>       ledger.ensure_account(conn, "a", "asset")
+
+tests/test_m1_ledger.py:141: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+conn = <psycopg.Connection [IDLE] (host=localhost port=55432 user=postgres database=lg_t_b6034421f6) at 0x106ee3800>
+code = 'a', kind = 'asset'
+
+>   def ensure_account(conn, code, kind): raise NotImplementedError
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   NotImplementedError
+
+src/ledgergate/ledger.py:4: NotImplementedError
+=========================== short test summary info ============================
+FAILED tests/test_m1_ledger.py::test_ten_thousand_random_transfers_keep_debits_equal_to_credits
+FAILED tests/test_m1_ledger.py::test_unbalanced_transfer_is_rejected_by_the_database
+FAILED tests/test_m1_ledger.py::test_ledger_rows_are_append_only - NotImpleme...
+FAILED tests/test_m1_ledger.py::test_hold_counts_as_pending_until_posted - No...
+FAILED tests/test_m1_ledger.py::test_hold_resolves_only_once - NotImplemented...
+FAILED tests/test_m1_ledger.py::test_reversal_restores_balances_and_happens_once
+6 failed in 5.36s

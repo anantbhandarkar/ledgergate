@@ -1,0 +1,9 @@
+Mutation checks on src/ledgergate/mcp_server.py (each mutation applied alone, file restored after; 2026-12-10)
+M1 remove _check_payee call            -> test_14: 4 failed, 2 passed (empty and 65-char payee still refused by payments.propose)
+M2 amount StrictInt -> lax int, no gt  -> test_13: 2 failed, 6 passed (rest refused by payments.propose)
+M3 skip amount_mismatch check          -> test_08: 4 failed
+M4 confirm StrictBool -> bool          -> test_09: 1 failed
+M5 skip re-read after elicitation      -> test_11: 1 failed (after tightening test_11 to assert the 'stale' audit row)
+M6 skip owner check in _owned          -> test_15: 1 failed
+M7 ignore confirm flag                 -> test_07: 1 failed
+M8 put raw memo in the message         -> test_12: 3 failed

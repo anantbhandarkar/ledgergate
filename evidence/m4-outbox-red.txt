@@ -1,0 +1,165 @@
+FFFFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+_____________________ test_backoff_within_bounds_and_grows _____________________
+
+    def test_backoff_within_bounds_and_grows():
+        rng = random.Random(1234)
+        cap, base = 10.0, 0.5
+        means = []
+        for attempt in range(0, 6):
+>           vals = [outbox.backoff_delay(attempt, base=base, cap=cap, rng=rng) for _ in range(2000)]
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_m4_outbox.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = (0,)
+k = {'base': 0.5, 'cap': 10.0, 'rng': <random.Random object at 0x115a4dc20>}
+
+>   def backoff_delay(*a, **k): raise NotImplementedError
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   NotImplementedError
+
+src/ledgergate/outbox.py:2: NotImplementedError
+___________________ test_backoff_is_deterministic_for_a_seed ___________________
+
+    def test_backoff_is_deterministic_for_a_seed():
+>       a = [outbox.backoff_delay(n, rng=random.Random(99)) for n in range(5)]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_m4_outbox.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = (0,), k = {'rng': <random.Random object at 0x116980820>}
+
+>   def backoff_delay(*a, **k): raise NotImplementedError
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   NotImplementedError
+
+src/ledgergate/outbox.py:2: NotImplementedError
+_____________ test_relay_publishes_key_payload_and_event_id_header _____________
+
+fresh_db = 'postgresql://postgres:postgres@localhost:55432/lg_t_1b8c1300c0'
+conn = <psycopg.Connection [IDLE] (host=localhost port=55432 user=postgres database=lg_t_1b8c1300c0) at 0x102fbe420>
+topic = 't.5e9ce5639e'
+
+    @pytest.mark.kafka
+    def test_relay_publishes_key_payload_and_event_id_header(fresh_db, conn, topic):
+        ids = seed(conn, topic, [{"n": 1}, {"n": 2}])
+>       producer = outbox.make_producer(BOOTSTRAP)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_m4_outbox.py:109: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = ('localhost:19092',), k = {}
+
+>   def make_producer(*a, **k): raise NotImplementedError
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   NotImplementedError
+
+src/ledgergate/outbox.py:4: NotImplementedError
+__________ test_crash_after_send_duplicates_but_consumer_applies_once __________
+
+fresh_db = 'postgresql://postgres:postgres@localhost:55432/lg_t_d034015c01'
+conn = <psycopg.Connection [IDLE] (host=localhost port=55432 user=postgres database=lg_t_d034015c01) at 0x102fc1940>
+topic = 't.f15f91f8c0'
+
+    @pytest.mark.kafka
+    def test_crash_after_send_duplicates_but_consumer_applies_once(fresh_db, conn, topic):
+        make_side_table(conn)
+        ids = seed(conn, topic, [{"n": i} for i in range(3)])
+>       producer = outbox.make_producer(BOOTSTRAP)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_m4_outbox.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = ('localhost:19092',), k = {}
+
+>   def make_producer(*a, **k): raise NotImplementedError
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   NotImplementedError
+
+src/ledgergate/outbox.py:4: NotImplementedError
+___________ test_poison_message_goes_to_dlq_and_later_messages_apply ___________
+
+fresh_db = 'postgresql://postgres:postgres@localhost:55432/lg_t_b1b65d5b77'
+conn = <psycopg.Connection [IDLE] (host=localhost port=55432 user=postgres database=lg_t_b1b65d5b77) at 0x102fc3ec0>
+topic = 't.c7975b58fb'
+
+    @pytest.mark.kafka
+    def test_poison_message_goes_to_dlq_and_later_messages_apply(fresh_db, conn, topic):
+        make_side_table(conn)
+        ids = seed(conn, topic, [{"n": 1}, {"poison": True}, {"n": 3}])
+>       outbox.relay_once(fresh_db, outbox.make_producer(BOOTSTRAP))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_m4_outbox.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = ('localhost:19092',), k = {}
+
+>   def make_producer(*a, **k): raise NotImplementedError
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   NotImplementedError
+
+src/ledgergate/outbox.py:4: NotImplementedError
+___________________ test_failed_handler_leaves_no_inbox_row ____________________
+
+fresh_db = 'postgresql://postgres:postgres@localhost:55432/lg_t_328f7f73e7'
+conn = <psycopg.Connection [IDLE] (host=localhost port=55432 user=postgres database=lg_t_328f7f73e7) at 0x102fc0f50>
+topic = 't.17b229f47e'
+
+    @pytest.mark.kafka
+    def test_failed_handler_leaves_no_inbox_row(fresh_db, conn, topic):
+        make_side_table(conn)
+        seed(conn, topic, [{"poison": True}])
+>       outbox.relay_once(fresh_db, outbox.make_producer(BOOTSTRAP))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_m4_outbox.py:178: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = ('localhost:19092',), k = {}
+
+>   def make_producer(*a, **k): raise NotImplementedError
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   NotImplementedError
+
+src/ledgergate/outbox.py:4: NotImplementedError
+__________________ test_two_relays_never_publish_a_row_twice ___________________
+
+fresh_db = 'postgresql://postgres:postgres@localhost:55432/lg_t_a950e28a6e'
+conn = <psycopg.Connection [IDLE] (host=localhost port=55432 user=postgres database=lg_t_a950e28a6e) at 0x102ff5460>
+topic = 't.1d383e8a63'
+
+    @pytest.mark.kafka
+    def test_two_relays_never_publish_a_row_twice(fresh_db, conn, topic):
+        ids = seed(conn, topic, [{"n": i} for i in range(60)])
+        errors: list[BaseException] = []
+    
+        def run():
+            try:
+                p = outbox.make_producer(BOOTSTRAP)
+                while outbox.relay_once(fresh_db, p, batch_size=5):
+                    pass
+            except BaseException as e:  # noqa: BLE001
+                errors.append(e)
+    
+        threads = [threading.Thread(target=run) for _ in range(2)]
+        [t.start() for t in threads]
+        [t.join(60) for t in threads]
+>       assert not errors
+E       assert not [NotImplementedError(), NotImplementedError()]
+
+tests/test_m4_outbox.py:200: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_m4_outbox.py::test_backoff_within_bounds_and_grows - NotImp...
+FAILED tests/test_m4_outbox.py::test_backoff_is_deterministic_for_a_seed - No...
+FAILED tests/test_m4_outbox.py::test_relay_publishes_key_payload_and_event_id_header
+FAILED tests/test_m4_outbox.py::test_crash_after_send_duplicates_but_consumer_applies_once
+FAILED tests/test_m4_outbox.py::test_poison_message_goes_to_dlq_and_later_messages_apply
+FAILED tests/test_m4_outbox.py::test_failed_handler_leaves_no_inbox_row - Not...
+FAILED tests/test_m4_outbox.py::test_two_relays_never_publish_a_row_twice - a...
+7 failed in 4.44s

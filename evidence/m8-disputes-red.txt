@@ -1,0 +1,153 @@
+FFFFFs                                                                   [100%]
+=================================== FAILURES ===================================
+___________________ test_won_dispute_returns_to_zero_holding ___________________
+
+client = <starlette.testclient.TestClient object at 0x11010cb90>
+conn = <psycopg.Connection [IDLE] (host=localhost port=55432 user=postgres database=lg_t_aac0673110) at 0x11012e6c0>
+
+    def test_won_dispute_returns_to_zero_holding(client, conn):
+>       assert post(client, charge_evt()).status_code == 200
+E       AssertionError: assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+E        +    where <Response [404 Not Found]> = post(<starlette.testclient.TestClient object at 0x11010cb90>, {'id': 'evt_c1', 'object': 'event', 'type': 'charge.succeeded', 'api_version': '2024-06-20', ...})
+E        +      where {'id': 'evt_c1', 'object': 'event', 'type': 'charge.succeeded', 'api_version': '2024-06-20', ...} = charge_evt()
+
+tests/test_m8_disputes.py:79: AssertionError
+____________________ test_lost_dispute_writes_off_to_losses ____________________
+
+client = <starlette.testclient.TestClient object at 0x110a337a0>
+conn = <psycopg.Connection [IDLE] (host=localhost port=55432 user=postgres database=lg_t_2cbf39214b) at 0x110a7fe90>
+
+    def test_lost_dispute_writes_off_to_losses(client, conn):
+        post(client, charge_evt())
+        post(client, created_evt())
+>       assert post(client, closed_evt("lost")).status_code == 200
+E       AssertionError: assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+E        +    where <Response [404 Not Found]> = post(<starlette.testclient.TestClient object at 0x110a337a0>, {'id': 'evt_d2', 'object': 'event', 'type': 'charge.dispute.closed', 'api_version': '2024-06-20', ...})
+E        +      where {'id': 'evt_d2', 'object': 'event', 'type': 'charge.dispute.closed', 'api_version': '2024-06-20', ...} = closed_evt('lost')
+
+tests/test_m8_disputes.py:99: AssertionError
+_______________________ test_replayed_event_applies_once _______________________
+
+client = <starlette.testclient.TestClient object at 0x110a3bda0>
+conn = <psycopg.Connection [INERROR] (host=localhost port=55432 user=postgres database=lg_t_699aa8bdfb) at 0x110ae6cf0>
+
+    def test_replayed_event_applies_once(client, conn):
+        post(client, charge_evt())
+        r1 = post(client, created_evt())
+        conn.commit()
+>       before = counts(conn)
+                 ^^^^^^^^^^^^
+
+tests/test_m8_disputes.py:113: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_m8_disputes.py:74: in counts
+    return {t: conn.execute(f"SELECT count(*) AS n FROM {t}").fetchone()["n"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <psycopg.Connection [INERROR] (host=localhost port=55432 user=postgres database=lg_t_699aa8bdfb) at 0x110ae6cf0>
+query = 'SELECT count(*) AS n FROM stripe_events', params = None, prepare = None
+binary = False
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool = False,
+    ) -> Cursor[Row]:
+        """Execute a query and return a cursor to read its results."""
+        try:
+            cur = self.cursor()
+            if binary:
+                cur.format = BINARY
+    
+            if isinstance(query, Template):
+                if params is not None:
+                    raise TypeError(
+                        "'execute()' with string template query doesn't support parameters"
+                    )
+                return cur.execute(query, prepare=prepare)
+            else:
+                return cur.execute(query, params, prepare=prepare)
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           psycopg.errors.UndefinedTable: relation "stripe_events" does not exist
+E           LINE 1: SELECT count(*) AS n FROM stripe_events
+E                                             ^
+
+.venv/lib/python3.12/site-packages/psycopg/connection.py:316: UndefinedTable
+________________ test_bad_signature_is_400_and_changes_nothing _________________
+
+client = <starlette.testclient.TestClient object at 0x110ae4c80>
+conn = <psycopg.Connection [INERROR] (host=localhost port=55432 user=postgres database=lg_t_7f1136ab35) at 0x110c13260>
+
+    def test_bad_signature_is_400_and_changes_nothing(client, conn):
+        post(client, charge_evt())
+        conn.commit()
+>       before = counts(conn)
+                 ^^^^^^^^^^^^
+
+tests/test_m8_disputes.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_m8_disputes.py:74: in counts
+    return {t: conn.execute(f"SELECT count(*) AS n FROM {t}").fetchone()["n"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <psycopg.Connection [INERROR] (host=localhost port=55432 user=postgres database=lg_t_7f1136ab35) at 0x110c13260>
+query = 'SELECT count(*) AS n FROM stripe_events', params = None, prepare = None
+binary = False
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool = False,
+    ) -> Cursor[Row]:
+        """Execute a query and return a cursor to read its results."""
+        try:
+            cur = self.cursor()
+            if binary:
+                cur.format = BINARY
+    
+            if isinstance(query, Template):
+                if params is not None:
+                    raise TypeError(
+                        "'execute()' with string template query doesn't support parameters"
+                    )
+                return cur.execute(query, prepare=prepare)
+            else:
+                return cur.execute(query, params, prepare=prepare)
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           psycopg.errors.UndefinedTable: relation "stripe_events" does not exist
+E           LINE 1: SELECT count(*) AS n FROM stripe_events
+E                                             ^
+
+.venv/lib/python3.12/site-packages/psycopg/connection.py:316: UndefinedTable
+_____________ test_closed_before_created_is_refused_and_retryable ______________
+
+client = <starlette.testclient.TestClient object at 0x110c11400>
+conn = <psycopg.Connection [IDLE] (host=localhost port=55432 user=postgres database=lg_t_1fba67e2d5) at 0x110a3b2c0>
+
+    def test_closed_before_created_is_refused_and_retryable(client, conn):
+        post(client, charge_evt())
+        r = post(client, closed_evt("won"))
+>       assert r.status_code == 409
+E       assert 404 == 409
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_m8_disputes.py:139: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_m8_disputes.py::test_won_dispute_returns_to_zero_holding - ...
+FAILED tests/test_m8_disputes.py::test_lost_dispute_writes_off_to_losses - As...
+FAILED tests/test_m8_disputes.py::test_replayed_event_applies_once - psycopg....
+FAILED tests/test_m8_disputes.py::test_bad_signature_is_400_and_changes_nothing
+FAILED tests/test_m8_disputes.py::test_closed_before_created_is_refused_and_retryable
+5 failed, 1 skipped in 4.15s

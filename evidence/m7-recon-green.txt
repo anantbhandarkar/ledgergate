@@ -1,0 +1,16 @@
+plugins: anyio-4.16.0, hypothesis-6.170.40
+collecting ... collected 11 items
+
+tests/test_m7_reconciliation.py::test_three_way_recon_finds_exactly_the_seeded_breaks PASSED [  9%]
+tests/test_m7_reconciliation.py::test_clean_month_has_no_exceptions PASSED [ 18%]
+tests/test_m7_reconciliation.py::test_missing_in_provider PASSED         [ 27%]
+tests/test_m7_reconciliation.py::test_returns_dashboard_over_unauthorized_threshold PASSED [ 36%]
+tests/test_m7_reconciliation.py::test_returns_dashboard_under_threshold PASSED [ 45%]
+tests/test_m7_reconciliation.py::test_returns_dashboard_with_no_entries PASSED [ 54%]
+tests/test_m7_reconciliation.py::test_rails_routes_are_for_approvers_and_systems_only[tok-ops-200] PASSED [ 63%]
+tests/test_m7_reconciliation.py::test_rails_routes_are_for_approvers_and_systems_only[tok-system-200] PASSED [ 72%]
+tests/test_m7_reconciliation.py::test_rails_routes_are_for_approvers_and_systems_only[tok-alice-403] PASSED [ 81%]
+tests/test_m7_reconciliation.py::test_rails_routes_are_for_approvers_and_systems_only[tok-agent-403] PASSED [ 90%]
+tests/test_m7_reconciliation.py::test_rails_routes_are_for_approvers_and_systems_only[nope-401] PASSED [100%]
+
+============================== 11 passed in 6.04s ==============================

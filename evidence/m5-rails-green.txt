@@ -1,0 +1,42 @@
+plugins: anyio-4.16.0, hypothesis-6.170.40
+collecting ... collected 35 items
+
+tests/test_m5_rails.py::test_retry_policy_allows_two_representments_with_backoff[R01] PASSED [  2%]
+tests/test_m5_rails.py::test_retry_policy_allows_two_representments_with_backoff[R09] PASSED [  5%]
+tests/test_m5_rails.py::test_retry_policy_never_retries_unauthorized_closed_or_unknown_codes[R02] PASSED [  8%]
+tests/test_m5_rails.py::test_retry_policy_never_retries_unauthorized_closed_or_unknown_codes[R03] PASSED [ 11%]
+tests/test_m5_rails.py::test_retry_policy_never_retries_unauthorized_closed_or_unknown_codes[R04] PASSED [ 14%]
+tests/test_m5_rails.py::test_retry_policy_never_retries_unauthorized_closed_or_unknown_codes[R05] PASSED [ 17%]
+tests/test_m5_rails.py::test_retry_policy_never_retries_unauthorized_closed_or_unknown_codes[R07] PASSED [ 20%]
+tests/test_m5_rails.py::test_retry_policy_never_retries_unauthorized_closed_or_unknown_codes[R10] PASSED [ 22%]
+tests/test_m5_rails.py::test_retry_policy_never_retries_unauthorized_closed_or_unknown_codes[R29] PASSED [ 25%]
+tests/test_m5_rails.py::test_retry_policy_never_retries_unauthorized_closed_or_unknown_codes[R16] PASSED [ 28%]
+tests/test_m5_rails.py::test_retry_policy_never_retries_unauthorized_closed_or_unknown_codes[R20] PASSED [ 31%]
+tests/test_m5_rails.py::test_retry_policy_never_retries_unauthorized_closed_or_unknown_codes[R99] PASSED [ 34%]
+tests/test_m5_rails.py::test_retry_policy_never_retries_unauthorized_closed_or_unknown_codes[] PASSED [ 37%]
+tests/test_m5_rails.py::test_retry_policy_never_retries_unauthorized_closed_or_unknown_codes[r01] PASSED [ 40%]
+tests/test_m5_rails.py::test_return_before_settlement_voids_the_hold[R01] PASSED [ 42%]
+tests/test_m5_rails.py::test_return_before_settlement_voids_the_hold[R02] PASSED [ 45%]
+tests/test_m5_rails.py::test_return_after_settlement_writes_a_reversing_entry[R01] PASSED [ 48%]
+tests/test_m5_rails.py::test_return_after_settlement_writes_a_reversing_entry[R02] PASSED [ 51%]
+tests/test_m5_rails.py::test_r01_is_represented_and_then_settles PASSED  [ 54%]
+tests/test_m5_rails.py::test_r10_is_never_retried PASSED                 [ 57%]
+tests/test_m5_rails.py::test_settlement_timeout_voids_the_hold PASSED    [ 60%]
+tests/test_m5_rails.py::test_hold_is_posted_only_when_the_settlement_file_arrives PASSED [ 62%]
+tests/test_m5_rails.py::test_routing_check_digit PASSED                  [ 65%]
+tests/test_m5_rails.py::test_nacha_round_trip_and_control_totals PASSED  [ 68%]
+tests/test_m5_rails.py::test_nacha_return_addenda_round_trip PASSED      [ 71%]
+tests/test_m5_rails.py::test_simbank_files_are_valid_nacha PASSED        [ 74%]
+tests/test_m5_rails.py::test_generated_files_validate_in_moov_ach PASSED [ 77%]
+tests/test_m5_rails.py::test_plaid_client_refuses_any_host_but_sandbox[https://production.plaid.com] PASSED [ 80%]
+tests/test_m5_rails.py::test_plaid_client_refuses_any_host_but_sandbox[http://sandbox.plaid.com] PASSED [ 82%]
+tests/test_m5_rails.py::test_plaid_client_refuses_any_host_but_sandbox[https://sandbox.plaid.com.evil.test] PASSED [ 85%]
+tests/test_m5_rails.py::test_plaid_client_refuses_any_host_but_sandbox[https://development.plaid.com] PASSED [ 88%]
+tests/test_m5_rails.py::test_plaid_client_sends_sandbox_requests PASSED  [ 91%]
+tests/test_m5_rails.py::test_plaid_client_requires_env_keys PASSED       [ 94%]
+tests/test_m5_rails.py::test_fake_plaid_has_the_sandbox_shapes PASSED    [ 97%]
+tests/test_m5_rails.py::test_live_plaid_sandbox_return_flow SKIPPED      [100%]
+
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_m5_rails.py:361: PLAID_CLIENT_ID and PLAID_SECRET are not set; live Plaid sandbox test skipped
+======================== 34 passed, 1 skipped in 2.74s =========================

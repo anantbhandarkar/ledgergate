@@ -1,0 +1,115 @@
+EEEEE                                                                    [100%]
+==================================== ERRORS ====================================
+_______________ ERROR collecting tests/test_m4_state_machine.py ________________
+ImportError while importing test module '<repo>/tests/test_m4_state_machine.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../.local/share/uv/python/cpython-3.12-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_m4_state_machine.py:11: in <module>
+    from ledgergate import audit, ledger, payments
+E   ImportError: cannot import name 'audit' from 'ledgergate' (<repo>/src/ledgergate/__init__.py)
+_ ERROR at setup of test_fifty_parallel_requests_with_one_key_create_one_payment _
+
+fresh_db = 'postgresql://postgres:postgres@localhost:55432/lg_t_fcfb375b84'
+tokens = {'tok-alice': {'actor': 'user:alice', 'user_ref': 'alice'}, 'tok-bob': {'actor': 'user:bob', 'user_ref': 'bob'}, 'tok-agent': {'actor': 'agent:assistant', 'user_ref': 'alice'}, 'tok-ops': {'actor': 'approver:ops1'}, ...}
+
+    @pytest.fixture
+    def live_api(fresh_db, tokens):
+        """Run the real FastAPI app under uvicorn on a free port, in a thread."""
+        import socket
+        import threading
+        import time
+    
+        import httpx
+        import uvicorn
+    
+>       from ledgergate.api import create_app
+E       ModuleNotFoundError: No module named 'ledgergate.api'
+
+tests/conftest.py:88: ModuleNotFoundError
+_________ ERROR at setup of test_same_key_with_new_amount_returns_422 __________
+
+fresh_db = 'postgresql://postgres:postgres@localhost:55432/lg_t_6e935b56c6'
+tokens = {'tok-alice': {'actor': 'user:alice', 'user_ref': 'alice'}, 'tok-bob': {'actor': 'user:bob', 'user_ref': 'bob'}, 'tok-agent': {'actor': 'agent:assistant', 'user_ref': 'alice'}, 'tok-ops': {'actor': 'approver:ops1'}, ...}
+
+    @pytest.fixture
+    def live_api(fresh_db, tokens):
+        """Run the real FastAPI app under uvicorn on a free port, in a thread."""
+        import socket
+        import threading
+        import time
+    
+        import httpx
+        import uvicorn
+    
+>       from ledgergate.api import create_app
+E       ModuleNotFoundError: No module named 'ledgergate.api'
+
+tests/conftest.py:88: ModuleNotFoundError
+______________ ERROR at setup of test_keys_are_scoped_per_caller _______________
+
+fresh_db = 'postgresql://postgres:postgres@localhost:55432/lg_t_a3a71860c8'
+tokens = {'tok-alice': {'actor': 'user:alice', 'user_ref': 'alice'}, 'tok-bob': {'actor': 'user:bob', 'user_ref': 'bob'}, 'tok-agent': {'actor': 'agent:assistant', 'user_ref': 'alice'}, 'tok-ops': {'actor': 'approver:ops1'}, ...}
+
+    @pytest.fixture
+    def live_api(fresh_db, tokens):
+        """Run the real FastAPI app under uvicorn on a free port, in a thread."""
+        import socket
+        import threading
+        import time
+    
+        import httpx
+        import uvicorn
+    
+>       from ledgergate.api import create_app
+E       ModuleNotFoundError: No module named 'ledgergate.api'
+
+tests/conftest.py:88: ModuleNotFoundError
+________________ ERROR at setup of test_missing_key_is_rejected ________________
+
+fresh_db = 'postgresql://postgres:postgres@localhost:55432/lg_t_7753a1d4ed'
+tokens = {'tok-alice': {'actor': 'user:alice', 'user_ref': 'alice'}, 'tok-bob': {'actor': 'user:bob', 'user_ref': 'bob'}, 'tok-agent': {'actor': 'agent:assistant', 'user_ref': 'alice'}, 'tok-ops': {'actor': 'approver:ops1'}, ...}
+
+    @pytest.fixture
+    def live_api(fresh_db, tokens):
+        """Run the real FastAPI app under uvicorn on a free port, in a thread."""
+        import socket
+        import threading
+        import time
+    
+        import httpx
+        import uvicorn
+    
+>       from ledgergate.api import create_app
+E       ModuleNotFoundError: No module named 'ledgergate.api'
+
+tests/conftest.py:88: ModuleNotFoundError
+_________ ERROR at setup of test_failed_request_does_not_burn_the_key __________
+
+fresh_db = 'postgresql://postgres:postgres@localhost:55432/lg_t_05683ee424'
+tokens = {'tok-alice': {'actor': 'user:alice', 'user_ref': 'alice'}, 'tok-bob': {'actor': 'user:bob', 'user_ref': 'bob'}, 'tok-agent': {'actor': 'agent:assistant', 'user_ref': 'alice'}, 'tok-ops': {'actor': 'approver:ops1'}, ...}
+
+    @pytest.fixture
+    def live_api(fresh_db, tokens):
+        """Run the real FastAPI app under uvicorn on a free port, in a thread."""
+        import socket
+        import threading
+        import time
+    
+        import httpx
+        import uvicorn
+    
+>       from ledgergate.api import create_app
+E       ModuleNotFoundError: No module named 'ledgergate.api'
+
+tests/conftest.py:88: ModuleNotFoundError
+=========================== short test summary info ============================
+ERROR tests/test_m4_state_machine.py
+ERROR tests/test_m2_idempotency.py::test_fifty_parallel_requests_with_one_key_create_one_payment
+ERROR tests/test_m2_idempotency.py::test_same_key_with_new_amount_returns_422
+ERROR tests/test_m2_idempotency.py::test_keys_are_scoped_per_caller - ModuleN...
+ERROR tests/test_m2_idempotency.py::test_missing_key_is_rejected - ModuleNotF...
+ERROR tests/test_m2_idempotency.py::test_failed_request_does_not_burn_the_key
+6 errors in 1.60s

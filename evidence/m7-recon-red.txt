@@ -1,0 +1,20 @@
+>       assert (r1.status_code, r2.status_code) == (status, status)
+E       assert (404, 404) == (401, 401)
+E         
+E         At index 0 diff: 404 != 401
+E         Use -v to get more diff
+
+tests/test_m7_reconciliation.py:208: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_m7_reconciliation.py::test_three_way_recon_finds_exactly_the_seeded_breaks
+FAILED tests/test_m7_reconciliation.py::test_clean_month_has_no_exceptions - ...
+FAILED tests/test_m7_reconciliation.py::test_missing_in_provider - NotImpleme...
+FAILED tests/test_m7_reconciliation.py::test_returns_dashboard_over_unauthorized_threshold
+FAILED tests/test_m7_reconciliation.py::test_returns_dashboard_under_threshold
+FAILED tests/test_m7_reconciliation.py::test_returns_dashboard_with_no_entries
+FAILED tests/test_m7_reconciliation.py::test_rails_routes_are_for_approvers_and_systems_only[tok-ops-200]
+FAILED tests/test_m7_reconciliation.py::test_rails_routes_are_for_approvers_and_systems_only[tok-system-200]
+FAILED tests/test_m7_reconciliation.py::test_rails_routes_are_for_approvers_and_systems_only[tok-alice-403]
+FAILED tests/test_m7_reconciliation.py::test_rails_routes_are_for_approvers_and_systems_only[tok-agent-403]
+FAILED tests/test_m7_reconciliation.py::test_rails_routes_are_for_approvers_and_systems_only[nope-401]
+11 failed in 4.63s

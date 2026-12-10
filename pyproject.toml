@@ -1,0 +1,34 @@
+[project]
+name = "ledgergate"
+version = "0.1.0"
+description = "Learning project: double-entry payments ledger with idempotency, outbox, ACH simulation, reconciliation and a consent-gated MCP agent. Sandboxes only."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "confluent-kafka>=2.16.2",
+    "fastapi>=0.167.0",
+    "httpx>=0.29.0",
+    "mcp>=1.10",
+    "psycopg-pool>=3.3.4",
+    "psycopg[binary]>=3.3.10",
+    "stripe>=17.1.0",
+    "uvicorn>=0.56.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.9.18,<0.10.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.170.40",
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "kafka: needs Redpanda on KAFKA_BOOTSTRAP",
+  "ach: needs the moov/ach container on ACH_URL",
+  "sandbox: needs Plaid or Stripe sandbox keys in the environment",
+]

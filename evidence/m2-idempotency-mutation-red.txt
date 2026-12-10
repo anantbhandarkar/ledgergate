@@ -1,0 +1,4 @@
+tests/test_m2_idempotency.py:31: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_m2_idempotency.py::test_fifty_parallel_requests_with_one_key_create_one_payment
+1 failed, 4 deselected in 4.64s
