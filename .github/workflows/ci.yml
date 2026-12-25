@@ -29,7 +29,7 @@ jobs:
         env:
           KAFKA_BOOTSTRAP: localhost:19092
           ACH_URL: http://localhost:18080
-        run: uv run pytest -q -ra -n 8 --durations=8
+        run: uv run pytest -q -ra -n auto
 
   tutorial:
     runs-on: ubuntu-latest
