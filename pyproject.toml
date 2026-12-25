@@ -23,6 +23,7 @@ build-backend = "uv_build"
 dev = [
     "hypothesis>=6.170.40",
     "pytest>=9.2.0",
+    "pytest-xdist>=3.9.0",
 ]
 
 [tool.pytest.ini_options]
